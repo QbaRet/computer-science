@@ -1,0 +1,79 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{polski}
+\usepackage{amsmath, amssymb}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{parskip}
+
+\title{Języki Formalne i Techniki Translacji\\
+       \large Ćwiczenia, lista 2, zadanie 4}
+\author{Jakub Retmańczyk\\ \small nr indeksu: 283982}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Treść zadania}
+
+Czy język $L = \{0^{n!} : n \in \mathbb{N}\}$ jest regularny?
+
+\section*{Rozwiązanie}
+
+Przypuśćmy, że $L$ jest regularny, i niech $p$ będzie stałą z lematu
+o pompowaniu. Pokażemy, że prowadzi to do sprzeczności.
+
+\textbf{Wybór słowa.}
+Bierzemy słowo z $L$, które jest dość długie, by zastosować lemat.
+Niech $m = \max(p, 2)$ i $z = 0^{m!}$. Wtedy $z \in L$ oraz
+$|z| = m! = m \cdot (m-1)! \geqslant m \geqslant p$.
+Warunek $m \geqslant 2$ wykorzystamy w dalszej części: dla $m = 1$
+dopompowanie jednego zera dałoby $0^{1! + 1} = 0^{2!} \in L$ i sprzeczności
+by nie było.
+
+\textbf{Podział.}
+Z lematu istnieje podział $z = uvw$ taki, że $|uv| \leqslant p$,
+$|v| \geqslant 1$ i $uv^{i}w \in L$ dla każdego $i \geqslant 0$. Słowo $z$
+składa się z samych zer, więc $v = 0^{k}$, gdzie
+\[
+  1 \leqslant k \leqslant |uv| \leqslant p \leqslant m .
+\]
+
+\textbf{Pompowanie.}
+Powtarzamy $v$ dwa razy, czyli wydłużamy słowo o $k$ zer:
+\[
+  uv^{2}w = 0^{m! + k}.
+\]
+Żeby to słowo było w $L$, liczba $m! + k$ musi być silnią pewnej liczby
+naturalnej.
+
+\textbf{\boldmath$m! + k$ nie jest silnią.}
+Najpierw pokazujemy, że $m! + k$ leży między dwiema kolejnymi silniami.
+Ponieważ $m \geqslant 2$, to $m! \geqslant 2$, więc
+\[
+  (m+1)! - m! = m \cdot m! \geqslant 2m > m \geqslant k .
+\]
+Stąd
+\[
+  m! < m! + k < (m+1)! .
+\]
+Następnie sprawdzamy, że między $m!$ a $(m+1)!$ nie ma żadnej silni.
+Dla $j \geqslant 1$ mamy $j! = j \cdot (j-1)! \geqslant (j-1)!$, więc ciąg
+silni jest niemalejący. Zatem $j! \leqslant m!$ dla $j \leqslant m$ oraz
+$j! \geqslant (m+1)!$ dla $j \geqslant m+1$, czyli żadna silnia nie leży
+w przedziale $\bigl(m!, (m+1)!\bigr)$. W szczególności $m! + k$ nie jest
+silnią.
+
+\textbf{Sprzeczność.}
+Skoro $m! + k$ nie jest silnią, to $uv^{2}w \notin L$, a lemat o pompowaniu
+wymaga $uv^{2}w \in L$. Rozumowanie nie zależy od wyboru podziału $z = uvw$
+(korzystaliśmy tylko z $1 \leqslant k \leqslant m$), więc lemat o pompowaniu
+nie zachodzi dla $L$.
+
+\section*{Wniosek}
+
+Jak wynika z przedstawionego dowodu, \textbf{język $L$ nie jest regularny}.
+
+\end{document}

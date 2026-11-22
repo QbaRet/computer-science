@@ -1,0 +1,261 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[polish]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{microtype}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{titlesec}
+\usepackage{enumitem}
+
+\captionsetup{skip=3pt}
+\titlespacing*{\section}{0pt}{8pt}{2pt}
+\titlespacing*{\subsection}{0pt}{4pt}{1pt}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+\setlist{nosep, leftmargin=14pt}
+
+\title{\vspace{-1.0cm}\textbf{Obliczenia naukowe, lista 3}}
+\author{Jakub Retmańczyk}
+\date{19 listopada 2026}
+
+\begin{document}
+
+\maketitle
+\vspace{-0.6cm}
+
+\section{Zadanie 1}
+
+Napisałem moduł \texttt{MetodyPierwiastkow} (plik \texttt{zad1.jl}) z funkcjami \texttt{mbisekcji}, \texttt{mstycznych} i \texttt{msiecznych}, zapisanymi według pseudokodów z wykładu 3. Każda funkcja zwraca $(r, v, it, err)$. Obliczenia kończą się, gdy spełniony jest warunek końca dla argumentu ($\le \delta$) albo dla wartości funkcji ($|f| \le \epsilon$). Jeśli nie nastąpi to w \texttt{maxit} iteracjach, funkcja zwraca $err = 1$.
+\begin{itemize}
+    \item Bisekcja: jeśli $f(a)$ i $f(b)$ mają ten sam znak, funkcja od razu zwraca $err = 2$. W każdej iteracji $e \leftarrow e/2$, $c \leftarrow a + e$ i zostaje ta połowa przedziału, na której końcach $f$ ma różne znaki. Warunek końca: $|e| \le \delta$ lub $|f(c)| \le \epsilon$.
+    \item Newton: $x_{n+1} = x_n - f(x_n)/f'(x_n)$. Gdy $|f'(x_n)| < \text{macheps}$, funkcja zwraca $err = 2$, a gdy już $|f(x_0)| \le \epsilon$, zwraca $x_0$ z $it = 0$. Warunek końca: $|x_{n+1} - x_n| \le \delta$ lub $|f(x_{n+1})| \le \epsilon$.
+    \item Sieczne: pochodna jest zastąpiona ilorazem różnicowym, $x_{n+1} = x_n - f(x_n)\frac{x_n - x_{n-1}}{f(x_n) - f(x_{n-1})}$. Przed każdym krokiem punkty są zamieniane tak, żeby $|f(x_n)| \le |f(x_{n-1})|$. Gdy iloraz różnicowy jest mniejszy od macheps, funkcja zwraca $err = 2$. Warunek końca jak w metodzie Newtona.
+\end{itemize}
+Dodatkowo każda funkcja ma opcjonalny argument \texttt{hist}, do którego zapisuje kolejne przybliżenia. Korzystam z niego w zadaniach 5 i 6.
+
+
+\section{Zadanie 2}
+
+Równanie $\sin x - (x/2)^2 = 0$, $\delta = \epsilon = \frac{1}{2} 10^{-5}$, $r = 1.9337537628270213$.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Wyniki trzech metod.}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Metoda} & $\tilde r$ & $f(\tilde r)$ & \textbf{iteracje} & $|\tilde r - r|$ \\
+\midrule
+bisekcja, $[1.5, 2]$          & $1.93375396728516$ & $-2.7 \cdot 10^{-7}$ & 16 & $2.0 \cdot 10^{-7}$ \\
+Newton, $x_0 = 1.5$           & $1.93375377978974$ & $-2.2 \cdot 10^{-8}$ & 4  & $1.7 \cdot 10^{-8}$ \\
+sieczne, $x_0 = 1$, $x_1 = 2$ & $1.93375364447430$ & $1.6 \cdot 10^{-7}$  & 4  & $1.2 \cdot 10^{-7}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Interpretacja wyników}
+\begin{itemize}
+    \item Wszystkie metody zakończyły się z $err = 0$. Newton i sieczne potrzebowały po 4 iteracje, bisekcja 16.
+    \item Najmniejszy błąd dała metoda Newtona ($1.7 \cdot 10^{-8}$), potem sieczne ($1.2 \cdot 10^{-7}$) i bisekcja ($2.0 \cdot 10^{-7}$). Wszystkie błędy są dużo mniejsze od $\delta$.
+    \item We wszystkich trzech metodach obliczenia zakończył warunek $|f(\tilde r)| \le \epsilon$, a nie warunek końca dla argumentu ($|b_n - a_n| \le \delta$ lub $|x_{n+1} - x_n| \le \delta$). W bisekcji długość przedziału wynosiła wtedy $7.6 \cdot 10^{-6} > \delta$, a w metodzie Newtona ostatni krok miał długość $1.8 \cdot 10^{-4}$. Dlatego bisekcja wykonała 16 iteracji, a nie 17 jak w przykładzie z wykładu.
+    \item Wniosek: przy dobrym przybliżeniu początkowym metoda siecznych jest tak samo szybka jak metoda Newtona, a nie wymaga pochodnej i w każdej iteracji liczy tylko jedną wartość $f$. Bisekcja potrzebuje 4 razy więcej iteracji, ale jej zbieżność nie zależy od wyboru punktu startowego.
+\end{itemize}
+
+
+\section{Zadanie 3}
+
+Punkty przecięcia $y = 3x$ i $y = e^x$ są zerami $f(x) = e^x - 3x$, $f'(x) = e^x - 3$. Mamy $f(0) = 1$, $f(1) = e - 3 < 0$ i $f(2) = e^2 - 6 > 0$, więc w $[0, 1]$ i $[1, 2]$ leży po jednym zerze. Wartości dokładne (Newton z $\delta = 10^{-15}$): $r_1 = 0.619061286735945$, $r_2 = 1.512134551657842$.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Wyniki dla $\delta = \epsilon = 10^{-4}$.}
+\begin{tabular}{llccc}
+\toprule
+\textbf{Metoda} & \textbf{dane} & $\tilde r$ & \textbf{iteracje} & \textbf{błąd} \\
+\midrule
+bisekcja & $[0, 1]$     & $0.6191406$ & 9  & $7.9 \cdot 10^{-5}$ \\
+bisekcja & $[1, 2]$     & $1.5120850$ & 13 & $5.0 \cdot 10^{-5}$ \\
+Newton   & $x_0 = 0.5$  & $0.6189968$ & 2  & $6.5 \cdot 10^{-5}$ \\
+Newton   & $x_0 = 1.5$  & $1.5121346$ & 2  & $7.4 \cdot 10^{-8}$ \\
+\midrule
+Newton   & $x_0 = 0$    & $0.6189968$ & 3  & $6.5 \cdot 10^{-5}$ \\
+Newton   & $x_0 = 1$    & $0.6189968$ & 4  & $6.5 \cdot 10^{-5}$ \\
+Newton   & $x_0 = 1.1$  & $1.5121510$ & 76 & $1.6 \cdot 10^{-5}$ \\
+Newton   & $x_0 = 2$    & $1.5121373$ & 4  & $2.7 \cdot 10^{-6}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.6\textwidth]{zad3.png}
+\caption{Wykresy $y = 3x$ i $y = e^x$. Przerywana linia: $x = \ln 3$, gdzie $f'(x) = 0$.}
+\end{figure}
+
+\subsection*{Interpretacja wyników}
+\begin{itemize}
+    \item Obie metody znalazły oba pierwiastki z błędem mniejszym niż $10^{-4}$. Newton potrzebował 2 iteracji, bisekcja 9 i 13.
+    \item O tym, do którego pierwiastka zbiega metoda Newtona, decyduje położenie $x_0$ względem $\ln 3 \approx 1.0986$, gdzie $f'(x) = 0$. Ponieważ $f''(x) = e^x > 0$, czyli $f''$ nie zmienia znaku, dla $x_0 < \ln 3$ metoda zbiega do $r_1$, a dla $x_0 > \ln 3$ do $r_2$.
+    \item Blisko $\ln 3$ styczna jest prawie pozioma. Dla $x_0 = 1.1$ mamy $f'(x_0) = 0.0042$, więc $x_1 \approx 72$. Dla dużych $x$ jest $f(x)/f'(x) \approx 1$, dlatego ciąg maleje o około 1 w każdej iteracji i metoda potrzebowała 76 iteracji.
+    \item Wniosek: w bisekcji wystarczy przedział, na którego końcach $f$ ma różne znaki, a w metodzie Newtona trzeba wybrać $x_0$ po właściwej stronie punktu, w którym $f'(x) = 0$, i nie za blisko niego. Dlatego warto najpierw zawęzić przedział kilkoma krokami bisekcji, a dopiero potem użyć metody Newtona.
+\end{itemize}
+
+
+\section{Zadanie 4}
+
+$f_1(x) = e^{1-x} - 1$ (zero $r = 1$) i $f_2(x) = x e^{-x}$ (zero $r = 0$), $\delta = \epsilon = 10^{-5}$.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Wyniki dla dobrze dobranych danych początkowych.}
+\begin{tabular}{llcrc@{\qquad}lcrc}
+\toprule
+\textbf{Metoda} & \multicolumn{4}{c}{$f_1$} & \multicolumn{4}{c}{$f_2$} \\
+\cmidrule(lr){2-5} \cmidrule(lr){6-9}
+ & \textbf{dane} & $\tilde r$ & \textbf{it} & $|f(\tilde r)|$ & \textbf{dane} & $\tilde r$ & \textbf{it} & $|f(\tilde r)|$ \\
+\midrule
+bisekcja & $[0, 3]$   & $1.0000076$ & 17 & $7.6 \cdot 10^{-6}$ & $[-1, 1.5]$   & $3.8 \cdot 10^{-6}$  & 17 & $3.8 \cdot 10^{-6}$ \\
+Newton   & $x_0 = 0.5$ & $1.0000000$ & 4  & $1.1 \cdot 10^{-10}$ & $x_0 = -0.5$ & $-3.1 \cdot 10^{-7}$ & 4  & $3.1 \cdot 10^{-7}$ \\
+sieczne  & $0.5,\ 1.5$ & $1.0000000$ & 5  & $3.8 \cdot 10^{-8}$ & $-1,\ -0.5$  & $-1.2 \cdot 10^{-7}$ & 6  & $1.2 \cdot 10^{-7}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Metoda Newtona dla $x_0 > 1$ (i $x_0 = 1$ dla $f_2$).}
+\begin{tabular}{rcrc@{\qquad}rcrc}
+\toprule
+\multicolumn{4}{c}{$f_1$} & \multicolumn{4}{c}{$f_2$} \\
+\cmidrule(lr){1-4} \cmidrule(lr){5-8}
+$x_0$ & $\tilde r$ & \textbf{it} & $err$ & $x_0$ & $\tilde r$ & \textbf{it} & $err$ \\
+\midrule
+1.5 & $1.0000000$ & 4    & 0 & 1   & $1$      & 0  & 2 \\
+2   & $1.0000000$ & 5    & 0 & 1.1 & $14.272$ & 3  & 0 \\
+3   & $1.0000000$ & 9    & 0 & 2   & $14.399$ & 10 & 0 \\
+5   & $0.9999996$ & 54   & 0 & 5   & $15.194$ & 9  & 0 \\
+7   & $1.0000000$ & 401  & 0 & 10  & $14.381$ & 4  & 0 \\
+8   & NaN         & 1000 & 1 & 20  & $20$     & 0  & 0 \\
+38  & $38$        & 0    & 2 & 40  & $40$     & 0  & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{zad4.png}
+\caption{Wykresy $f_1$ i $f_2$ z pierwszymi krokami metody Newtona.}
+\label{fig:zad4}
+\end{figure}
+
+\subsection*{Interpretacja wyników}
+\begin{itemize}
+    \item Dla przybliżeń początkowych blisko pierwiastka wszystkie metody są zbieżne. Newton potrzebował 4 iteracji, sieczne 5--6, a bisekcja 17. Bisekcja jest zbieżna globalnie, a metody Newtona i siecznych tylko lokalnie, co pokazują punkty (a) i (b).
+    \item (a) Dla $f_1$ krok Newtona to $x_{n+1} = x_n + 1 - e^{x_n - 1}$. Dla $x > 1$ wykres $f_1$ jest prawie poziomy (dąży do $-1$), więc styczna przecina oś daleko na lewo (rysunek~\ref{fig:zad4}). Dla $x_0 = 5$ mamy $x_1 = 6 - e^4 \approx -48.6$, a dla $x \ll 1$ krok wynosi około $+1$, więc metoda potrzebowała 54 iteracji. Dla $x_0 = 7$ jest to już 401 iteracji.
+    \item Dla $x_0 = 8$ mamy $x_1 = 9 - e^7 \approx -1088$ i $e^{1 - x_1}$ przekracza zakres \texttt{Float64}, więc kolejne przybliżenia są równe \texttt{NaN}. Dla $x_0 \ge 38$ jest $|f_1'(x_0)| = e^{1 - x_0} < \text{macheps}$ i metoda od razu kończy się z $err = 2$.
+    \item (b) Dla $f_2$ jest $f_2'(1) = 0$, więc nie można wybrać $x_0 = 1$ (styczna jest pozioma, $err = 2$).
+    \item Dla $x_0 > 1$ krok Newtona to $x_{n+1} = x_n^2 / (x_n - 1) > x_n$, czyli ciąg rośnie, a $f_2(x) \to 0$ dla $x \to \infty$. Gdy $x e^{-x} \le 10^{-5}$ (od około $x = 14.3$), spełniony jest warunek $|f(x)| \le \epsilon$ i metoda zwraca $err = 0$ z $\tilde r \approx 14$--$15$, które nie jest pierwiastkiem. Dla $x_0 \ge 14.3$ metoda kończy się już w punkcie $x_0$ ($it = 0$).
+    \item Wniosek: $err = 0$ nie oznacza, że znaleziono pierwiastek. Warunek $|f(x)| \le \epsilon$ może być spełniony daleko od zera, gdy $f(x) \to 0$ dla $x \to \infty$, więc wynik metody Newtona trzeba sprawdzić, np. na wykresie funkcji albo bisekcją.
+\end{itemize}
+
+
+\section{Zadanie 5}
+
+\subsection*{(a) Bisekcja dla $f(x) = x - 10^8 - \pi$}
+
+Dla $[99\,999\,999,\ 100\,000\,005]$, $\delta = \epsilon = 10^{-13}$ otrzymałem $\tilde r = 100000003.1415926516$, $f(\tilde r) = -1.98 \cdot 10^{-9}$, 46 iteracji i $err = 0$. Błąd rzeczywisty obliczony w \texttt{BigFloat} wynosi $|\tilde r - r| = 1.98 \cdot 10^{-9}$.
+
+\begin{itemize}
+    \item Błąd jest około $2 \cdot 10^{4}$ razy większy od $\delta$, mimo że funkcja zwróciła $err = 0$. Odstęp między sąsiednimi liczbami \texttt{Float64} w pobliżu $10^8$ wynosi $2^{-26} \approx 1.49 \cdot 10^{-8}$, więc dokładność $10^{-13}$ jest nieosiągalna. Otrzymane $\tilde r$ jest najbliższą do $r$ liczbą \texttt{Float64}, czyli najlepszym możliwym wynikiem.
+    \item Od 30. iteracji połowa przedziału $e$ jest mniejsza od tego odstępu i $c = a + e$ zaokrągla się do $a$, więc kolejne środki się nie zmieniają (wszystkich różnych środków było 29). Maleje tylko zmienna $e$ i to ona po 46 iteracjach spełniła warunek $|e| \le \delta$.
+    \item Warunek $|f(c)| \le \epsilon$ też nie mógł zadziałać, bo najmniejsza osiągalna wartość $|f|$ to $1.98 \cdot 10^{-9}$. Przy dużym $|r|$ sensowne $\delta$ jest co najmniej rzędu $|r| \cdot \text{macheps}$.
+\end{itemize}
+
+\subsection*{(b) Ilorazy asymptotyczne}
+
+Użyłem równania z zadania 2 i $\delta = \epsilon = 10^{-7}$. Stałe teoretyczne: dla Newtona $C = |f''(r) / (2 f'(r))| = 0.5427$, dla siecznych $K = C^{1/p} = 0.6854$, gdzie $p = (1+\sqrt 5)/2$, a dla bisekcji $C = \frac{1}{2}$ w najgorszym przypadku.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Błędy $|e_n|$ i ilorazy $q_n$ ($|e_{n+1}|/|e_n|$, $|e_{n+1}|/|e_n|^{(1+\sqrt5)/2}$, $|e_{n+1}|/|e_n|^2$).}
+\begin{tabular}{rcc@{\qquad}cc@{\qquad}cc}
+\toprule
+ & \multicolumn{2}{c}{\textbf{bisekcja}} & \multicolumn{2}{c}{\textbf{sieczne}} & \multicolumn{2}{c}{\textbf{Newton}} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7}
+$n$ & $|e_n|$ & $q_n$ & $|e_n|$ & $q_n$ & $|e_n|$ & $q_n$ \\
+\midrule
+0 & $1.8 \cdot 10^{-1}$ & $0.320$  & $9.3 \cdot 10^{-1}$  & $0.074$ & $4.3 \cdot 10^{-1}$ & $1.098$ \\
+1 & $5.9 \cdot 10^{-2}$ & $0.064$  & $6.6 \cdot 10^{-2}$  & $5.390$ & $2.1 \cdot 10^{-1}$ & $0.428$ \\
+2 & $3.7 \cdot 10^{-3}$ & $7.342$  & $6.7 \cdot 10^{-2}$  & $0.192$ & $1.8 \cdot 10^{-2}$ & $0.531$ \\
+3 & $2.8 \cdot 10^{-2}$ & $0.432$  & $2.4 \cdot 10^{-3}$  & $1.574$ & $1.8 \cdot 10^{-4}$ & $0.543$ \\
+4 & $1.2 \cdot 10^{-2}$ & $0.342$  & $9.1 \cdot 10^{-5}$  & $0.411$ & $1.7 \cdot 10^{-8}$ & \\
+5 & $4.1 \cdot 10^{-3}$ & $0.039$  & $1.2 \cdot 10^{-7}$  & $0.941$ & & \\
+6 & $1.6 \cdot 10^{-4}$ & $11.206$ & $5.8 \cdot 10^{-12}$ &         & & \\
+$\vdots$ & & & & & & \\
+19 & $2.7 \cdot 10^{-7}$ & $0.125$ & & & & \\
+20 & $3.4 \cdot 10^{-8}$ & & & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Interpretacja wyników}
+\begin{itemize}
+    \item Newton: ilorazy $0.428$, $0.531$, $0.543$ zbiegają do $C = 0.5427$. Ostatni różni się od $C$ o $10^{-4}$, więc zbieżność kwadratowa jest widoczna już po 4 iteracjach.
+    \item Sieczne: ilorazy zmieniają się od $0.07$ do $5.4$ i nie ustalają się przez 6 iteracji. Wynika to z tego, że $e_{n+1} \approx C e_n e_{n-1}$ zależy od dwóch poprzednich błędów, a dla dużych błędów początkowych ($|e_0| = 0.93$) ciąg jest jeszcze daleko od zachowania asymptotycznego.
+    \item Bisekcja: ilorazy nie są zbieżne (od $0.026$ do $17.7$), bo środek przedziału może przypadkowo leżeć bardzo blisko $r$, a w następnym kroku znowu dalej. Średnia geometryczna wszystkich 20 ilorazów wynosi $0.46$, czyli blisko $\frac{1}{2}$. Na wykładzie $C = \frac{1}{2}$ wynika z tego, że długość przedziału maleje dwa razy w każdym kroku, i dotyczy najgorszego przypadku, więc pojedyncze ilorazy błędów nie muszą być bliskie $\frac{1}{2}$.
+    \item Wniosek: ilorazy asymptotyczne pozwalają sprawdzić wykładnik zbieżności tylko wtedy, gdy błędy maleją regularnie i iteracji jest wystarczająco dużo. Dla metody Newtona wystarczyły 4 iteracje, dla siecznych było ich za mało, a dla bisekcji ilorazy w ogóle się nie ustalają.
+\end{itemize}
+
+
+\section{Zadanie 6}
+
+$f(x) = (x - 1)^3 \cos x$, $x_0 = 1.2$, $\delta = 10^{-12}$, $\epsilon = 0$, $C = 1 - \frac{1}{m} = 0.66667$, $C_{\text{mod}} = \frac{g'(r)}{m g(r)} = -\frac{\tan 1}{3} \approx -0.51914$.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Newton klasyczny ($q_n = |e_{n+1}|/|e_n|$) i zmodyfikowany z $m = 3$ ($q_n = |e_{n+1}|/|e_n|^2$).}
+\begin{tabular}{rcc@{\qquad}rcc}
+\toprule
+\multicolumn{3}{c}{\textbf{klasyczny}} & \multicolumn{3}{c}{\textbf{zmodyfikowany}} \\
+\cmidrule(lr){1-3} \cmidrule(lr){4-6}
+$n$ & $|e_n|$ & $q_n$ & $n$ & $|e_n|$ & $q_n$ \\
+\midrule
+0  & $2.0 \cdot 10^{-1}$ & $0.597678$ & 0 & $2.0 \cdot 10^{-1}$ & $1.034834$ \\
+1  & $1.2 \cdot 10^{-1}$ & $0.636804$ & 1 & $4.1 \cdot 10^{-2}$ & $0.465562$ \\
+5  & $2.1 \cdot 10^{-2}$ & $0.662723$ & 2 & $8.0 \cdot 10^{-4}$ & $0.518012$ \\
+10 & $2.8 \cdot 10^{-3}$ & $0.666181$ & 3 & $3.3 \cdot 10^{-7}$ & $0.519087$ \\
+20 & $4.8 \cdot 10^{-5}$ & $0.666658$ & 4 & $5.6 \cdot 10^{-14}$ & \\
+30 & $8.4 \cdot 10^{-7}$ & $0.666667$ & & & \\
+41 & $9.7 \cdot 10^{-9}$ & & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.6\textwidth]{zad6.png}
+\caption{Błąd $|e_n|$ w skali logarytmicznej.}
+\end{figure}
+
+\subsection*{Interpretacja wyników}
+\begin{itemize}
+    \item (a) Iloraz $|e_{n+1}|/|e_n|$ rośnie od $0.598$ i od $n = 30$ wynosi $0.666667$, czyli $C = 2/3$. Zbieżność jest liniowa: na wykresie błąd maleje wzdłuż prostej i spadek o jeden rząd wielkości zajmuje około 6 iteracji. Po 41 iteracjach błąd wynosi dopiero $9.7 \cdot 10^{-9}$.
+    \item (b) Iloraz $|e_{n+1}|/|e_n|^2$ wynosi $0.518$ i $0.519087$, czyli zbiega do $|C_{\text{mod}}| = 0.51914$. Zmodyfikowana metoda potrzebowała 4 iteracji do błędu $5.6 \cdot 10^{-14}$. Ponieważ $C_{\text{mod}} < 0$, błąd $e_{n+1} \approx C_{\text{mod}} e_n^2$ jest ujemny, więc od $x_1$ wszystkie przybliżenia leżą na lewo od $r$.
+    \item Obie metody zakończyły się kodem $err = 2$, a nie warunkiem końca $|x_{n+1} - x_n| \le \delta$. W pobliżu pierwiastka 3-krotnego $f'(x) \approx 3 \cos(1)\, e_n^2$, więc dla $|e_n| \lesssim 10^{-8}$ pochodna jest mniejsza od macheps. Przy takim teście pochodnej metoda klasyczna nie może osiągnąć błędu mniejszego niż około $10^{-8}$.
+    \item Wniosek: przy pierwiastku wielokrotnym metoda Newtona jest zbieżna tylko liniowo. Jeśli znamy krotność $m$, zmodyfikowana metoda przywraca zbieżność kwadratową: tutaj 4 iteracje zamiast 41 i błąd mniejszy o 5 rzędów wielkości.
+\end{itemize}
+
+
+\end{document}
