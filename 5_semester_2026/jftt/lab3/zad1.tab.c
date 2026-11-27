@@ -178,27 +178,6 @@ static long add(long a, long b, long m) { return (a + b) % m; }
 static long sub(long a, long b, long m) { return (a - b + m) % m; }
 static long mul(long a, long b, long m) { return a * b % m; }
 
-/* odwrotność a modulo m (rozszerzony Euklides), -1 gdy nie istnieje */
-static long inv(long a, long m) {
-    long r0 = m, r1 = a, t0 = 0, t1 = 1;
-    while (r1) {
-        long q = r0 / r1, t;
-        t = r0 - q * r1; r0 = r1; r1 = t;
-        t = t0 - q * t1; t0 = t1; t1 = t;
-    }
-    if (r0 != 1) return -1;
-    return (t0 % m + m) % m;
-}
-
-static long divide(long a, long b, long m) {
-    long i = inv(b, m);
-    if (i < 0) {
-        err = 1;
-        return 0;
-    }
-    return mul(a, i, m);
-}
-
 static long power(long a, long e) {
     long r = 1;
     while (e) {
@@ -209,7 +188,34 @@ static long power(long a, long e) {
     return r;
 }
 
-#line 213 "zad1.tab.c"
+/* odwrotność w GF(P) z małego tw. Fermata: a^(P-1) = 1, więc a^-1 = a^(P-2) */
+static long inv_p(long a) {
+    return a ? power(a, P - 2) : -1;
+}
+
+/* odwrotność w Z(P-1) (rozszerzony Euklides), -1 gdy nie istnieje;
+   P-1 nie jest pierwsze, więc tu Fermat nie działa */
+static long inv_q(long a) {
+    long m = P - 1, r0 = m, r1 = a, t0 = 0, t1 = 1;
+    while (r1) {
+        long q = r0 / r1, t;
+        t = r0 - q * r1; r0 = r1; r1 = t;
+        t = t0 - q * t1; t0 = t1; t1 = t;
+    }
+    if (r0 != 1) return -1;
+    return (t0 % m + m) % m;
+}
+
+static long divide(long a, long b, long m) {
+    long i = (m == P) ? inv_p(b) : inv_q(b);
+    if (i < 0) {
+        err = 1;
+        return 0;
+    }
+    return mul(a, i, m);
+}
+
+#line 219 "zad1.tab.c"
 
 #ifdef short
 # undef short
@@ -590,9 +596,9 @@ static const yytype_int8 yytranslate[] =
 /* YYRLINE[YYN] -- Source line where rule number YYN was defined.  */
 static const yytype_uint8 yyrline[] =
 {
-       0,   113,   113,   114,   118,   119,   120,   125,   126,   127,
-     128,   129,   130,   131,   132,   137,   138,   139,   140,   141,
-     142,   143,   144
+       0,   119,   119,   120,   124,   125,   126,   131,   132,   133,
+     134,   135,   136,   137,   138,   143,   144,   145,   146,   147,
+     148,   149,   150
 };
 #endif
 
@@ -1176,121 +1182,121 @@ yyreduce:
   switch (yyn)
     {
   case 4: /* line: '\n'  */
-#line 118 "zad1.y"
+#line 124 "zad1.y"
                         { reset(); }
-#line 1182 "zad1.tab.c"
-    break;
-
-  case 5: /* line: expr '\n'  */
-#line 119 "zad1.y"
-                        { finish((yyvsp[-1].e).v); }
 #line 1188 "zad1.tab.c"
     break;
 
-  case 6: /* line: error '\n'  */
-#line 120 "zad1.y"
-                        { puts("Błąd."); reset(); yyerrok; }
+  case 5: /* line: expr '\n'  */
+#line 125 "zad1.y"
+                        { finish((yyvsp[-1].e).v); }
 #line 1194 "zad1.tab.c"
     break;
 
-  case 7: /* expr: NUM  */
-#line 125 "zad1.y"
-                        { (yyval.e).v = (yyvsp[0].num).p; (yyval.e).lit = 1; put_num((yyval.e).v); }
+  case 6: /* line: error '\n'  */
+#line 126 "zad1.y"
+                        { puts("Błąd."); reset(); yyerrok; }
 #line 1200 "zad1.tab.c"
     break;
 
-  case 8: /* expr: '(' expr ')'  */
-#line 126 "zad1.y"
-                        { (yyval.e).v = (yyvsp[-1].e).v; (yyval.e).lit = 0; }
+  case 7: /* expr: NUM  */
+#line 131 "zad1.y"
+                        { (yyval.e).v = (yyvsp[0].num).p; (yyval.e).lit = 1; put_num((yyval.e).v); }
 #line 1206 "zad1.tab.c"
     break;
 
-  case 9: /* expr: '-' expr  */
-#line 127 "zad1.y"
-                         { (yyval.e).v = sub(0, (yyvsp[0].e).v, P); (yyval.e).lit = (yyvsp[0].e).lit; put_neg((yyvsp[0].e).lit, (yyval.e).v); }
+  case 8: /* expr: '(' expr ')'  */
+#line 132 "zad1.y"
+                        { (yyval.e).v = (yyvsp[-1].e).v; (yyval.e).lit = 0; }
 #line 1212 "zad1.tab.c"
     break;
 
-  case 10: /* expr: expr '+' expr  */
-#line 128 "zad1.y"
-                        { (yyval.e).v = add((yyvsp[-2].e).v, (yyvsp[0].e).v, P); (yyval.e).lit = 0; put("+"); }
+  case 9: /* expr: '-' expr  */
+#line 133 "zad1.y"
+                         { (yyval.e).v = sub(0, (yyvsp[0].e).v, P); (yyval.e).lit = (yyvsp[0].e).lit; put_neg((yyvsp[0].e).lit, (yyval.e).v); }
 #line 1218 "zad1.tab.c"
     break;
 
-  case 11: /* expr: expr '-' expr  */
-#line 129 "zad1.y"
-                        { (yyval.e).v = sub((yyvsp[-2].e).v, (yyvsp[0].e).v, P); (yyval.e).lit = 0; put("-"); }
+  case 10: /* expr: expr '+' expr  */
+#line 134 "zad1.y"
+                        { (yyval.e).v = add((yyvsp[-2].e).v, (yyvsp[0].e).v, P); (yyval.e).lit = 0; put("+"); }
 #line 1224 "zad1.tab.c"
     break;
 
-  case 12: /* expr: expr '*' expr  */
-#line 130 "zad1.y"
-                        { (yyval.e).v = mul((yyvsp[-2].e).v, (yyvsp[0].e).v, P); (yyval.e).lit = 0; put("*"); }
+  case 11: /* expr: expr '-' expr  */
+#line 135 "zad1.y"
+                        { (yyval.e).v = sub((yyvsp[-2].e).v, (yyvsp[0].e).v, P); (yyval.e).lit = 0; put("-"); }
 #line 1230 "zad1.tab.c"
     break;
 
-  case 13: /* expr: expr '/' expr  */
-#line 131 "zad1.y"
-                        { (yyval.e).v = divide((yyvsp[-2].e).v, (yyvsp[0].e).v, P); (yyval.e).lit = 0; put("/"); }
+  case 12: /* expr: expr '*' expr  */
+#line 136 "zad1.y"
+                        { (yyval.e).v = mul((yyvsp[-2].e).v, (yyvsp[0].e).v, P); (yyval.e).lit = 0; put("*"); }
 #line 1236 "zad1.tab.c"
     break;
 
-  case 14: /* expr: expr '^' exp  */
-#line 132 "zad1.y"
-                        { (yyval.e).v = power((yyvsp[-2].e).v, (yyvsp[0].e).v); (yyval.e).lit = 0; put("^"); }
+  case 13: /* expr: expr '/' expr  */
+#line 137 "zad1.y"
+                        { (yyval.e).v = divide((yyvsp[-2].e).v, (yyvsp[0].e).v, P); (yyval.e).lit = 0; put("/"); }
 #line 1242 "zad1.tab.c"
     break;
 
-  case 15: /* exp: NUM  */
-#line 137 "zad1.y"
-                        { (yyval.e).v = (yyvsp[0].num).q; (yyval.e).lit = 1; put_num((yyval.e).v); }
+  case 14: /* expr: expr '^' exp  */
+#line 138 "zad1.y"
+                        { (yyval.e).v = power((yyvsp[-2].e).v, (yyvsp[0].e).v); (yyval.e).lit = 0; put("^"); }
 #line 1248 "zad1.tab.c"
     break;
 
-  case 16: /* exp: '(' exp ')'  */
-#line 138 "zad1.y"
-                        { (yyval.e).v = (yyvsp[-1].e).v; (yyval.e).lit = 0; }
+  case 15: /* exp: NUM  */
+#line 143 "zad1.y"
+                        { (yyval.e).v = (yyvsp[0].num).q; (yyval.e).lit = 1; put_num((yyval.e).v); }
 #line 1254 "zad1.tab.c"
     break;
 
-  case 17: /* exp: '-' exp  */
-#line 139 "zad1.y"
-                        { (yyval.e).v = sub(0, (yyvsp[0].e).v, P - 1); (yyval.e).lit = (yyvsp[0].e).lit; put_neg((yyvsp[0].e).lit, (yyval.e).v); }
+  case 16: /* exp: '(' exp ')'  */
+#line 144 "zad1.y"
+                        { (yyval.e).v = (yyvsp[-1].e).v; (yyval.e).lit = 0; }
 #line 1260 "zad1.tab.c"
     break;
 
-  case 18: /* exp: exp '+' exp  */
-#line 140 "zad1.y"
-                        { (yyval.e).v = add((yyvsp[-2].e).v, (yyvsp[0].e).v, P - 1); (yyval.e).lit = 0; put("+"); }
+  case 17: /* exp: '-' exp  */
+#line 145 "zad1.y"
+                        { (yyval.e).v = sub(0, (yyvsp[0].e).v, P - 1); (yyval.e).lit = (yyvsp[0].e).lit; put_neg((yyvsp[0].e).lit, (yyval.e).v); }
 #line 1266 "zad1.tab.c"
     break;
 
-  case 19: /* exp: exp '-' exp  */
-#line 141 "zad1.y"
-                        { (yyval.e).v = sub((yyvsp[-2].e).v, (yyvsp[0].e).v, P - 1); (yyval.e).lit = 0; put("-"); }
+  case 18: /* exp: exp '+' exp  */
+#line 146 "zad1.y"
+                        { (yyval.e).v = add((yyvsp[-2].e).v, (yyvsp[0].e).v, P - 1); (yyval.e).lit = 0; put("+"); }
 #line 1272 "zad1.tab.c"
     break;
 
-  case 20: /* exp: exp '*' exp  */
-#line 142 "zad1.y"
-                        { (yyval.e).v = mul((yyvsp[-2].e).v, (yyvsp[0].e).v, P - 1); (yyval.e).lit = 0; put("*"); }
+  case 19: /* exp: exp '-' exp  */
+#line 147 "zad1.y"
+                        { (yyval.e).v = sub((yyvsp[-2].e).v, (yyvsp[0].e).v, P - 1); (yyval.e).lit = 0; put("-"); }
 #line 1278 "zad1.tab.c"
     break;
 
-  case 21: /* exp: exp '/' exp  */
-#line 143 "zad1.y"
-                        { (yyval.e).v = divide((yyvsp[-2].e).v, (yyvsp[0].e).v, P - 1); (yyval.e).lit = 0; put("/"); }
+  case 20: /* exp: exp '*' exp  */
+#line 148 "zad1.y"
+                        { (yyval.e).v = mul((yyvsp[-2].e).v, (yyvsp[0].e).v, P - 1); (yyval.e).lit = 0; put("*"); }
 #line 1284 "zad1.tab.c"
     break;
 
-  case 22: /* exp: exp '^' exp  */
-#line 144 "zad1.y"
-                        { (yyval.e).v = 0; (yyval.e).lit = 0; err = 1; put("^"); }
+  case 21: /* exp: exp '/' exp  */
+#line 149 "zad1.y"
+                        { (yyval.e).v = divide((yyvsp[-2].e).v, (yyvsp[0].e).v, P - 1); (yyval.e).lit = 0; put("/"); }
 #line 1290 "zad1.tab.c"
     break;
 
+  case 22: /* exp: exp '^' exp  */
+#line 150 "zad1.y"
+                        { (yyval.e).v = 0; (yyval.e).lit = 0; err = 1; put("^"); }
+#line 1296 "zad1.tab.c"
+    break;
 
-#line 1294 "zad1.tab.c"
+
+#line 1300 "zad1.tab.c"
 
       default: break;
     }
@@ -1483,7 +1489,7 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 147 "zad1.y"
+#line 153 "zad1.y"
 
 
 int main(void) {

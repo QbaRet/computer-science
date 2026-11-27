@@ -70,7 +70,7 @@ extern int yydebug;
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
 union YYSTYPE
 {
-#line 97 "zad1.y"
+#line 103 "zad1.y"
 
     struct { long p, q; } num;   /* liczba mod P i mod P-1 */
     struct { long v; int lit; } e;  /* wartość, czy to sama liczba */

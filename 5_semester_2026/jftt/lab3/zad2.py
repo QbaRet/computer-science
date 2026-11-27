@@ -25,8 +25,17 @@ class CalcLexer(Lexer):
         return t
 
 
-def inv(a, m):
-    """Odwrotność a modulo m (rozszerzony Euklides), None gdy nie istnieje."""
+def inv_p(a):
+    """Odwrotność w GF(P) z małego tw. Fermata: a^-1 = a^(P-2), None dla 0."""
+    if a == 0:
+        return None
+    return pow(a, P - 2, P)
+
+
+def inv_q(a):
+    """Odwrotność w Z(P-1) (rozszerzony Euklides), None gdy nie istnieje.
+    P-1 nie jest pierwsze, więc tu Fermat nie działa."""
+    m = P - 1
     r0, r1, t0, t1 = m, a, 0, 1
     while r1:
         q = r0 // r1
@@ -62,7 +71,7 @@ class CalcParser(Parser):
             self.rpn.append('~')
 
     def divide(self, a, b, m):
-        i = inv(b, m)
+        i = inv_p(b) if m == P else inv_q(b)
         if i is None:
             self.err = True
             return 0

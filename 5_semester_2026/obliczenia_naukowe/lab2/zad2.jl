@@ -26,9 +26,9 @@ function test(A)
 end
 
 Random.seed!(1234)
-lepszy_gauss = 0   # w ilu testach Gauss dał mniejszy błąd niż inv
-liczba_testow = 0  # ile testów wykonano
-println("== Macierze Hilberta ==")
+lepszy_gauss = 0   
+liczba_testow = 0  
+
 @printf("%3s %10s %6s %12s %12s\n", "n", "cond", "rank", "Gauss", "inv")
 for n in [2:2:20; 25; 30]
     A = hilb(n)
@@ -38,7 +38,7 @@ for n in [2:2:20; 25; 30]
     global liczba_testow += 1
 end
 
-println("\n== Macierze losowe R_n ==")
+println("\nMacierze losowe R_n ")
 @printf("%3s %8s %10s %6s %12s %12s\n", "n", "c", "cond", "rank", "Gauss", "inv")
 for n in (5, 10, 20), c in (1.0, 10.0, 1e3, 1e7, 1e12, 1e16)
     A = matcond(n, c)

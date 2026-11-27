@@ -62,9 +62,25 @@ static long add(long a, long b, long m) { return (a + b) % m; }
 static long sub(long a, long b, long m) { return (a - b + m) % m; }
 static long mul(long a, long b, long m) { return a * b % m; }
 
-/* odwrotność a modulo m (rozszerzony Euklides), -1 gdy nie istnieje */
-static long inv(long a, long m) {
-    long r0 = m, r1 = a, t0 = 0, t1 = 1;
+static long power(long a, long e) {
+    long r = 1;
+    while (e) {
+        if (e & 1) r = mul(r, a, P);
+        a = mul(a, a, P);
+        e >>= 1;
+    }
+    return r;
+}
+
+/* odwrotność w GF(P) z małego tw. Fermata: a^(P-1) = 1, więc a^-1 = a^(P-2) */
+static long inv_p(long a) {
+    return a ? power(a, P - 2) : -1;
+}
+
+/* odwrotność w Z(P-1) (rozszerzony Euklides), -1 gdy nie istnieje;
+   P-1 nie jest pierwsze, więc tu Fermat nie działa */
+static long inv_q(long a) {
+    long m = P - 1, r0 = m, r1 = a, t0 = 0, t1 = 1;
     while (r1) {
         long q = r0 / r1, t;
         t = r0 - q * r1; r0 = r1; r1 = t;
@@ -75,22 +91,12 @@ static long inv(long a, long m) {
 }
 
 static long divide(long a, long b, long m) {
-    long i = inv(b, m);
+    long i = (m == P) ? inv_p(b) : inv_q(b);
     if (i < 0) {
         err = 1;
         return 0;
     }
     return mul(a, i, m);
-}
-
-static long power(long a, long e) {
-    long r = 1;
-    while (e) {
-        if (e & 1) r = mul(r, a, P);
-        a = mul(a, a, P);
-        e >>= 1;
-    }
-    return r;
 }
 }
 
